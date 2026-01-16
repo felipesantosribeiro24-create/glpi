@@ -5,7 +5,7 @@
  #
  # http://glpi-project.org
  #
- # @copyright 2015-2025 Teclib' and contributors.
+ # @copyright 2015-2026 Teclib' and contributors.
  # @licence   https://www.gnu.org/licenses/gpl-3.0.html
  #
  # ---------------------------------------------------------------------
@@ -130,6 +130,7 @@
                         {% do call('Html::file', [
                             {
                                 'name': side.field,
+                                'onlyimages': true,
                             }
                         ]) %}
                     </section>
@@ -162,7 +163,11 @@
 
         {# Form actions #}
         <div class="d-flex mb-1">
-            <button class="btn btn-primary ms-auto" name="update">
+            <button
+                class="btn btn-primary ms-auto"
+                name="update"
+                aria-label="{{ __("Save custom illustrations settings") }}"
+            >
                 <i class="ti ti-upload me-2"></i>
                 {{ __("Save custom illustrations settings") }}
             </button>
@@ -348,7 +353,11 @@
 
         {# Form actions #}
         <div class="d-flex mb-1">
-            <button class="btn btn-primary ms-auto" name="update">
+            <button
+                class="btn btn-primary ms-auto"
+                name="update"
+                aria-label="{{ __("Save general settings") }}"
+            >
                 <i class="ti ti-upload me-2"></i>
                 {{ __("Save general settings") }}
             </button>

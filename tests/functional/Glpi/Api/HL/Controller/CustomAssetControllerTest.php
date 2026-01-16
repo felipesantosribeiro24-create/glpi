@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -155,6 +155,49 @@ class CustomAssetControllerTest extends HLAPITestCase
                 ->jsonContent(function ($content) use ($model_1, $type_1) {
                     $this->assertEquals($model_1, $content['model']['id']);
                     $this->assertEquals($type_1, $content['type']['id']);
+                });
+        });
+    }
+
+    public function testModelsAndTypesDiscriminated()
+    {
+        $this->login();
+
+        $this->api->call(new Request('GET', '/Assets/Custom/Test01Model'), function ($call) {
+            /** @var HLAPICallAsserter $call */
+            $call->response
+                ->isOK()
+                ->jsonContent(function ($content) {
+                    $this->assertCount(1, $content);
+                    $this->assertEquals('Test01Model01', $content[0]['name']);
+                });
+        });
+        $this->api->call(new Request('GET', '/Assets/Custom/Test02Model'), function ($call) {
+            /** @var HLAPICallAsserter $call */
+            $call->response
+                ->isOK()
+                ->jsonContent(function ($content) {
+                    $this->assertCount(1, $content);
+                    $this->assertEquals('Test02Model01', $content[0]['name']);
+                });
+        });
+
+        $this->api->call(new Request('GET', '/Assets/Custom/Test01Type'), function ($call) {
+            /** @var HLAPICallAsserter $call */
+            $call->response
+                ->isOK()
+                ->jsonContent(function ($content) {
+                    $this->assertCount(1, $content);
+                    $this->assertEquals('Test01Type01', $content[0]['name']);
+                });
+        });
+        $this->api->call(new Request('GET', '/Assets/Custom/Test02Type'), function ($call) {
+            /** @var HLAPICallAsserter $call */
+            $call->response
+                ->isOK()
+                ->jsonContent(function ($content) {
+                    $this->assertCount(1, $content);
+                    $this->assertEquals('Test02Type01', $content[0]['name']);
                 });
         });
     }

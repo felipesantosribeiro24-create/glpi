@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -159,7 +159,7 @@ final class Lexer
                 $fn_validate_pos();
                 $in_value = true;
                 $char = mb_substr($query, $pos, 1, 'UTF-8');
-                if (empty($char)) {
+                if ($char === '') {
                     $tokens[] = [self::T_UNSPECIFIED_VALUE, ''];
                     break;
                 }

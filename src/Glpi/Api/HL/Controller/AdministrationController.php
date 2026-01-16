@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -677,7 +677,7 @@ EOT,
                 ],
                 'toast_location' => [
                     'type' => Doc\Schema::TYPE_STRING,
-                    'enum' => ['top-lest', 'top-right', 'bottom-left', 'bottom-right'],
+                    'enum' => ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
                     'description' => 'Location for toast notifications',
                 ],
                 'timeline_action_button_layout' => [

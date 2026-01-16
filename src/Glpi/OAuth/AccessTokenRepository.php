@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -65,6 +65,11 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
     public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity): void
     {
         global $DB;
+
+        // clean expired tokens
+        $DB->delete('glpi_oauth_access_tokens', [
+            'date_expiration' => ['<', date('Y-m-d H:i:s')],
+        ]);
 
         $DB->insert('glpi_oauth_access_tokens', [
             'identifier' => $accessTokenEntity->getIdentifier(),

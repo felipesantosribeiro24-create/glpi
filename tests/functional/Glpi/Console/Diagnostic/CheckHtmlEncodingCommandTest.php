@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
  * ---------------------------------------------------------------------
@@ -156,6 +156,8 @@ class CheckHtmlEncodingCommandTest extends DbTestCase
     public function testFixOneItem(string $itemtype, array $fields, array $input, array $output): void
     {
         global $DB;
+
+        $DB->setMustUnsanitizeData(true); // The tested command has been made to correct autosanitized data
 
         $checker = new CheckHtmlEncodingCommand();
 

@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -319,6 +319,8 @@ HTML;
                 $response_headers['Access-Control-Allow-Headers'][] = 'XDEBUG_TRIGGER';
             }
         }
+        // Cache preflight responses for 10 minutes
+        $response_headers['Access-Control-Max-Age'] = '600';
         return new JSONResponse(null, 204, $response_headers);
     }
 

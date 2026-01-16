@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -32,6 +32,7 @@
  *
  * ---------------------------------------------------------------------
  */
+
 use Glpi\Application\View\TemplateRenderer;
 use Glpi\ContentTemplates\Parameters\CommonITILObjectParameters;
 use Glpi\DBAL\QueryExpression;
@@ -860,8 +861,8 @@ abstract class CommonITILObject extends CommonDBTM implements KanbanInterface, T
             )
         ) {
             $this->fields['priority'] = self::computePriority(
-                $this->fields['urgency'] ?? 3,
-                $this->fields['impact'] ?? 3
+                (int) ($this->fields['urgency'] ?? 3),
+                (int) ($this->fields['impact'] ?? 3)
             );
         }
 
@@ -2920,7 +2921,7 @@ abstract class CommonITILObject extends CommonDBTM implements KanbanInterface, T
         }
 
         if ($canpriority && !isset($input["priority"]) || !$canpriority) {
-            $input["priority"] = static::computePriority($input["urgency"], $input["impact"]);
+            $input["priority"] = static::computePriority((int) $input["urgency"], (int) $input["impact"]);
         }
 
         // set last updater if interactive user

@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -296,13 +296,16 @@ class CommandLoader implements CommandLoaderInterface
     private function findToolsCommands(): void
     {
 
-        $basedir = $this->rootdir . DIRECTORY_SEPARATOR . 'tools';
+        $basedir = $this->rootdir . DIRECTORY_SEPARATOR . 'tools/src';
 
         if (!is_dir($basedir)) {
             return;
         }
 
-        $tools_files = new DirectoryIterator($basedir);
+        $tools_files = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($basedir),
+            RecursiveIteratorIterator::SELF_FIRST
+        );
         foreach ($tools_files as $file) {
             /** @var DirectoryIterator $file */
             if (!$file->isReadable() || !$file->isFile()) {
@@ -311,7 +314,8 @@ class CommandLoader implements CommandLoaderInterface
 
             $command = $this->getCommandFromFile(
                 $file,
-                $basedir
+                $basedir,
+                ['Glpi\\Tools\\']
             );
 
             if (null === $command) {

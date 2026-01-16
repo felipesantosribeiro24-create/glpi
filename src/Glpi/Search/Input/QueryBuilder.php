@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -197,6 +197,15 @@ final class QueryBuilder implements SearchInputInterface
         } else {
             $fieldname = 'criteria';
             $request['meta'] = 0;
+        }
+
+        // on first call, set default first field if not defined
+        if (empty($request['field'])) {
+            $numeric_keys = array_filter(
+                array_keys(SearchOption::getOptionsForItemtype($request['itemtype'])),
+                'is_numeric'
+            );
+            $request['field'] = $numeric_keys !== [] ? reset($numeric_keys) : '';
         }
 
         $actions = SearchOption::getActionsFor($request["itemtype"], $request["field"]);

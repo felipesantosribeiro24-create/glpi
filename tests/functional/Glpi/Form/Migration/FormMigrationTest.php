@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
  * ---------------------------------------------------------------------
@@ -141,6 +141,15 @@ final class FormMigrationTest extends DbTestCase
         }
 
         parent::tearDownAfterClass();
+    }
+
+    public function setUp(): void
+    {
+        global $DB;
+
+        parent::setUp();
+
+        $DB->setMustUnsanitizeData(true); // plugin data has been autosanitized
     }
 
     private static function getSectionIDFromFormName($form_name, $section_name)

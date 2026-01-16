@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -37,6 +37,7 @@ namespace Glpi\Inventory;
 
 use Agent;
 use CommonDBTM;
+use Computer;
 use CronTask;
 use Glpi\Asset\Asset;
 use Glpi\Asset\AssetDefinitionManager;
@@ -109,21 +110,21 @@ class Inventory
     protected $mode;
     /** @var ?stdClass */
     protected $raw_data = null;
-    /** @var array */
+    /** @var array<string, object> */
     protected $data = [];
-    /** @var array */
+    /** @var array<string, mixed> */
     private $metadata = [];
-    /** @var array */
+    /** @var string[] */
     private $errors = [];
     /** @var CommonDBTM */
     protected $item;
     /** @var Agent */
     private $agent;
-    /** @var InventoryAsset[] */
+    /** @var array<string, InventoryAsset[]> */
     protected $assets = [];
     /** @var Conf */
     protected $conf;
-    /** @var array */
+    /** @var array<string, array<stirng, mixed>> */
     private $benchs = [];
     /** @var string|false */
     private $inventory_tmpfile = false;
@@ -254,7 +255,7 @@ class Inventory
     /**
      * Prepare inventory data
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function extractMetadata(): array
     {
@@ -266,7 +267,7 @@ class Inventory
         $this->metadata = [
             'deviceid' => $this->raw_data->deviceid,
             'version' => $this->raw_data->version ?? $this->raw_data->content->versionclient ?? null,
-            'itemtype' => $this->raw_data->itemtype ?? 'Computer',
+            'itemtype' => $this->raw_data->itemtype ?? Computer::class,
             'port'      => $this->raw_data->{'httpd-port'} ?? null,
         ];
 
@@ -308,7 +309,7 @@ class Inventory
      *
      * @param bool $test_rules Only to test rules, do not store anything
      *
-     * @return array
+     * @return void
      */
     public function doInventory($test_rules = false)
     {
@@ -490,14 +491,12 @@ class Inventory
                 $this->printBenchResults();
             }
         }
-
-        return [];
     }
 
     /**
      * Get inventoried items
      *
-     * @return array
+     * @return CommonDBTM[]
      */
     public function getItems(): array
     {
@@ -565,7 +564,7 @@ class Inventory
     /**
      * Get error
      *
-     * @return array
+     * @return string[]
      */
     public function getErrors(): array
     {
@@ -583,7 +582,7 @@ class Inventory
     }
 
     /**
-     * @return array|false
+     * @return array<string, mixed>|false
      */
     public static function getMenuContent()
     {
@@ -606,7 +605,7 @@ class Inventory
 
         $menu = [
             'title'   => __('Inventory'),
-            'page'    => '/front/inventory.conf.php',
+            'page'    => '/Inventory/Configuration',
             'icon'    => static::getIcon(),
             'options' => [],
             'links'   => $links,
@@ -661,10 +660,7 @@ class Inventory
             ];
         }
 
-        if (count($menu['options'])) {
-            return $menu;
-        }
-        return false;
+        return $menu;
     }
 
     /**
@@ -962,13 +958,16 @@ class Inventory
         return "ti ti-cloud-download";
     }
 
+    /**
+     * @return array<stringn, mixed>
+     */
     public function getMetadata(): array
     {
         return $this->metadata;
     }
 
     /**
-     * @return InventoryAsset[]
+     * @return array<string, InventoryAsset[]>
      */
     public function getAssets()
     {
@@ -988,7 +987,7 @@ class Inventory
     /**
      * @param string $name
      *
-     * @return array
+     * @return array<string, string>
      */
     public static function cronInfo($name)
     {
@@ -1145,6 +1144,9 @@ class Inventory
         return $this;
     }
 
+    /**
+     * @return class-string<Asset>[]
+     */
     protected function getExtraItemtypes(): array
     {
         $definitions = AssetDefinitionManager::getInstance()->getDefinitions(true);

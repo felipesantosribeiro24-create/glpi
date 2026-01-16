@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -1279,8 +1279,11 @@ HTML;
 
         if ($p['legend']) {
             $options['legend'] = [
-                'show' => true,
-                'left' => 'left',
+                'show'      => true,
+                'left'      => 'left',
+                'textStyle' => [
+                    'color' => $fg_color,
+                ],
             ];
         }
 
@@ -1643,8 +1646,11 @@ HTML;
 
         if ($p['legend']) {
             $options['legend'] = [
-                'show' => true,
-                'left' => 'left',
+                'show'      => true,
+                'left'      => 'left',
+                'textStyle' => [
+                    'color' => $fg_color,
+                ],
             ];
         }
 

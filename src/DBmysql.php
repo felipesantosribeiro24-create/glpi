@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -32,6 +32,7 @@
  *
  * ---------------------------------------------------------------------
  */
+
 use Glpi\DBAL\QueryExpression;
 use Glpi\DBAL\QueryParam;
 use Glpi\DBAL\QuerySubQuery;
@@ -219,6 +220,11 @@ class DBmysql
     private $field_cache = [];
 
     private int $transaction_level = 0;
+
+    /**
+     * Indicates whether the data fetched from DB must be unsanitized.
+     */
+    private bool $must_unsanitize_data = false;
 
     /**
      * Constructor / Connect to the MySQL Database
@@ -2215,11 +2221,20 @@ class DBmysql
         return $config_flags;
     }
 
+    public function setMustUnsanitizeData(bool $must_unsanitize_data): void
+    {
+        $this->must_unsanitize_data = $must_unsanitize_data;
+    }
+
     /**
      * Decode HTML special chars on fetch operation result.
      */
     private function decodeFetchResult(array|object|false|null $values): array|object|false|null
     {
+        if ($this->must_unsanitize_data === false) {
+            return $values;
+        }
+
         if ($values === null || $values === false) {
             // No more results or error on fetch operation.
             return $values;

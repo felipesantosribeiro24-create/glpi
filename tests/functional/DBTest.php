@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
  * ---------------------------------------------------------------------
@@ -885,7 +885,12 @@ SQL,
         $mysqli_result->method($mysqli_method)->willReturn($row);
 
         $instance = new \DB();
+
+        $instance->setMustUnsanitizeData(true);
         $this->assertEquals($expected, $instance->{$method}($mysqli_result));
+
+        $instance->setMustUnsanitizeData(false);
+        $this->assertEquals($row, $instance->{$method}($mysqli_result));
     }
 
     public static function dataDrop()

@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -93,6 +93,9 @@ class Camera extends Device
         }
     }
 
+    /**
+     * @param string[]|string $val
+     */
     private function handleResolution(Item_Devices $itemdevice, array|string $val, bool $is_video = false): void
     {
         if (!is_array($val)) {
@@ -126,6 +129,9 @@ class Camera extends Device
         }
     }
 
+    /**
+     * @param string[]|string $val
+     */
     private function handleFormats(Item_Devices $itemdevice, array|string $val): void
     {
         if (!is_array($val)) {

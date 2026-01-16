@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -40,6 +40,7 @@ use Change_Item;
 use CommonDBTM;
 use CommonGLPI;
 use CronTask;
+use Document_Item;
 use Entity;
 use Glpi\Application\View\TemplateRenderer;
 use Glpi\DBAL\QuerySubQuery;
@@ -163,6 +164,7 @@ final class Form extends CommonDBTM implements
         $this->addStandardTab(FormAccessControl::class, $tabs, $options);
         $this->addStandardTab(FormDestination::class, $tabs, $options);
         $this->addStandardTab(FormTranslation::class, $tabs, $options);
+        $this->addStandardTab(Document_Item::class, $tabs, $options);
         $this->addStandardTab(Log::class, $tabs, $options);
         $tabs['no_all_tab'] = true;
         return $tabs;

@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
  * ---------------------------------------------------------------------
@@ -133,6 +133,10 @@ class LexerTest extends GLPITestCase
                 // Multibyte test
                 'name==テスト',
                 [[5, 'name'], [6, '=='], [7, 'テスト']],
+            ],
+            [
+                'is_deleted==0',
+                [[5, 'is_deleted'], [6, '=='], [7, '0']],
             ],
         ];
     }

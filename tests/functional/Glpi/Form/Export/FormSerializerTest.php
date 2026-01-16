@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
  * ---------------------------------------------------------------------
@@ -74,6 +74,7 @@ use Glpi\Form\QuestionType\QuestionTypeItemExtraDataConfig;
 use Glpi\Form\QuestionType\QuestionTypeRequester;
 use Glpi\Form\QuestionType\QuestionTypeSelectableExtraDataConfig;
 use Glpi\Form\QuestionType\QuestionTypeShortText;
+use Glpi\Form\RenderLayout;
 use Glpi\Form\Section;
 use Glpi\Form\Tag\AnswerTagProvider;
 use Glpi\Form\Tag\CommentDescriptionTagProvider;
@@ -2264,6 +2265,30 @@ final class FormSerializerTest extends DbTestCase
         ], $data['forms'][0]['plugin_requirements'][0]);
     }
 
+    public function testExportAndImportRenderLayout(): void
+    {
+        // Arrange: create a form with a specific render layout
+        $builder = new FormBuilder();
+        $builder->setRenderLayout(RenderLayout::SINGLE_PAGE);
+        $form = $this->createForm($builder);
+
+        // Act: export the form
+        $json = $this->exportForm($form);
+
+        // Assert: make sure the layout is correctly exported
+        $data = json_decode($json, associative: true);
+        $this->assertEquals(RenderLayout::SINGLE_PAGE->value, $data['forms'][0]['render_layout']);
+
+        // Act: import the form
+        $mapper = new DatabaseMapper([$this->getTestRootEntity(true)]);
+        $import_result = self::$serializer->importFormsFromJson($json, $mapper);
+
+        // Assert: make sure the layout is correctly imported
+        $this->assertEmpty($import_result->getFailedFormImports());
+        $imported_form = $import_result->getImportedForms()[0];
+        $this->assertEquals(RenderLayout::SINGLE_PAGE->value, $imported_form->fields['render_layout']);
+    }
+
     public function testPluginRequirementAreUnique(): void
     {
         // Arrange: create a form with a type from a plugin
@@ -2381,6 +2406,8 @@ final class FormSerializerTest extends DbTestCase
         // once imported.
         return [
             ['file' => 'form-with-empty-specific-question-for-location.json'],
+            ['file' => 'form-with-empty-specific-template.json'],
+            ['file' => 'form-with-empty-specific-sla.json'],
         ];
     }
 

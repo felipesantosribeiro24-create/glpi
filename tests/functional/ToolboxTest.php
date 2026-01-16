@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
  * ---------------------------------------------------------------------
@@ -869,6 +869,28 @@ HTML;
         $this->assertEquals(
             $expected_result3,
             \Toolbox::convertTagToImage($content_text3, $item, $docs_data)
+        );
+
+        $content_text4 = <<<HTML
+            <img id="{$img_1_tag}" width="10" height="10" data-upload_id="1"><img id="{$img_1_tag}" width="10" height="10" data-upload_id="2">
+        HTML;
+        $expected_result4 = <<<HTML
+            <a href="{$image_1_src}" target="_blank" ><img alt="{$img_1_tag}" width="10" src="{$image_1_src}" /></a><a href="{$image_1_src}" target="_blank" ><img alt="{$img_1_tag}" width="10" src="{$image_1_src}" /></a>
+        HTML;
+        $this->assertEquals(
+            $expected_result4,
+            \Toolbox::convertTagToImage($content_text4, $item, $docs_data)
+        );
+
+        $content_text5 = <<<HTML
+            <a href="http://example.org/" target="_blank"><img id="{$img_1_tag}" width="10" height="10" data-upload_id="1"><img id="{$img_1_tag}" width="10" height="10" data-upload_id="2"></a>
+        HTML;
+        $expected_result5 = <<<HTML
+            <a href="http://example.org/" target="_blank"><img alt="{$img_1_tag}" width="10" src="{$image_1_src}" /><img alt="{$img_1_tag}" width="10" src="{$image_1_src}" /></a>
+        HTML;
+        $this->assertEquals(
+            $expected_result5,
+            \Toolbox::convertTagToImage($content_text5, $item, $docs_data)
         );
     }
 

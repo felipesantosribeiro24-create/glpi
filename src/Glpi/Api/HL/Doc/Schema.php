@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -66,6 +66,9 @@ class Schema implements ArrayAccess
     public const FORMAT_NUMBER_DOUBLE = 'double';
     public const FORMAT_NUMBER_FLOAT = 'float';
     public const FORMAT_BOOLEAN_BOOLEAN = 'boolean';
+
+    // Not defined directly in OpenAPI schema but exist within the format registry (https://spec.openapis.org/registry/format/)
+    public const FORMAT_STRING_HTML = 'html';
 
     public const PATTERN_UUIDV4 = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i';
     public const PATTERN_COLOR_HEX = '/^#([A-Fa-f0-9]{6})$/';

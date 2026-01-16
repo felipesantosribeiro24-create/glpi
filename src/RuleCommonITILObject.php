@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -414,8 +414,8 @@ TWIG, ['message' => __('An action related to an approval exists, but there is no
 
                     case 'compute':
                         // Value could be not set (from test)
-                        $urgency = ($output['urgency'] ?? 3);
-                        $impact  = ($output['impact'] ?? 3);
+                        $urgency = (int) ($output['urgency'] ?? 3);
+                        $impact  = (int) ($output['impact'] ?? 3);
                         // Apply priority_matrix from config
                         $itemtype = static::getItemtype();
                         $output['priority'] = $itemtype::computePriority($urgency, $impact);

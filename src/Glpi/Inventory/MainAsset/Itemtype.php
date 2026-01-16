@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @copyright 2010-2022 by the FusionInventory Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
@@ -76,7 +76,7 @@ class Itemtype extends MainAsset
     /**
      * @param string $original_itemtype
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function defineItemtype($original_itemtype): array
     {

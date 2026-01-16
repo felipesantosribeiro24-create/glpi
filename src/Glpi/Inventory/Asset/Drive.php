@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @copyright 2010-2022 by the FusionInventory Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
@@ -48,6 +48,7 @@ class Drive extends Device
     private Conf $conf;
 
     private HardDrive $harddrives;
+    /** @var stdClass[] */
     private array $prepared_harddrives = [];
 
     public function prepare(): array
@@ -142,7 +143,7 @@ class Drive extends Device
     /**
      * Get harddrives data
      *
-     * @return HardDrive[]
+     * @return stdClass[]
      */
     public function getPreparedHarddrives(): array
     {

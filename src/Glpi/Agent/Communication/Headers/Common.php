@@ -7,7 +7,7 @@
  *
  * http://glpi-project.org
  *
- * @copyright 2015-2025 Teclib' and contributors.
+ * @copyright 2015-2026 Teclib' and contributors.
  * @copyright 2003-2014 by the INDEPNET Development Team.
  * @licence   https://www.gnu.org/licenses/gpl-3.0.html
  *
@@ -134,6 +134,9 @@ class Common
      */
     protected string $www_authenticate;
 
+    /**
+     * @return string[]
+     */
     public function getRequireds(): array
     {
         return [
@@ -145,6 +148,9 @@ class Common
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getHeadersNames(): array
     {
         return [
@@ -157,7 +163,7 @@ class Common
      *
      * @param bool $legacy Set to true to shunt required headers checks
      *
-     * @return array
+     * @return array<string, string>
      */
     public function getHeaders(bool $legacy = true): array
     {
@@ -232,7 +238,7 @@ class Common
     /**
      * Set multiple HTTP header values at once
      *
-     * @param array $headers Array of HTTP header name as key and value
+     * @param array<string, string> $headers Array of HTTP header name as key and value
      *
      * @return $this
      */
