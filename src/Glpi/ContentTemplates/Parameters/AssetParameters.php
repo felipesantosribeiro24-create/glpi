@@ -71,7 +71,7 @@ class AssetParameters extends AbstractParameters
             new AttributeParameter("itemtype", __('Itemtype')),
             new AttributeParameter("serial", __('Serial number')),
             new ObjectParameter(new EntityParameters()),
-            new AttributeParameter("comment", __('Comment')),
+            new AttributeParameter("comment", __('Comments')),
         ];
     }
 
