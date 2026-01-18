@@ -37,6 +37,7 @@ namespace Glpi\Api\HL\Controller;
 
 use Calendar;
 use Change;
+use ChangeSatisfaction;
 use ChangeTask;
 use ChangeTemplate;
 use ChangeValidation;
@@ -80,6 +81,7 @@ use SolutionType;
 use TaskCategory;
 use Ticket;
 use TicketRecurrent;
+use TicketSatisfaction;
 use TicketTask;
 use TicketTemplate;
 use TicketValidation;
@@ -1052,6 +1054,102 @@ final class ITILController extends AbstractController
                 ],
                 'date_creation' => ['type' => Doc\Schema::TYPE_STRING, 'format' => Doc\Schema::FORMAT_STRING_DATE_TIME],
                 'date_mod' => ['type' => Doc\Schema::TYPE_STRING, 'format' => Doc\Schema::FORMAT_STRING_DATE_TIME],
+            ],
+        ];
+
+        $schemas['TicketSatisfaction'] = [
+            'x-version-introduced' => '2.2',
+            'x-itemtype' => TicketSatisfaction::class,
+            'type' => Doc\Schema::TYPE_OBJECT,
+            'properties' => [
+                'id' => [
+                    'type' => Doc\Schema::TYPE_INTEGER,
+                    'format' => Doc\Schema::FORMAT_INTEGER_INT64,
+                    'readOnly' => true,
+                ],
+                'ticket' => self::getDropdownTypeSchema(class: Ticket::class, full_schema: 'Ticket'),
+                'type' => [
+                    'type' => Doc\Schema::TYPE_INTEGER,
+                    'enum' => [1, 2],
+                    'description' => <<<EOT
+                        The type of satisfaction survey.
+                        - 1: Internal
+                        - 2: External
+EOT,
+                ],
+                'date_begin' => [
+                    'type' => Doc\Schema::TYPE_STRING,
+                    'format' => Doc\Schema::FORMAT_STRING_DATE_TIME,
+                ],
+                'date_answered' => [
+                    'type' => Doc\Schema::TYPE_STRING,
+                    'format' => Doc\Schema::FORMAT_STRING_DATE_TIME,
+                ],
+                'rating' => [
+                    'type' => Doc\Schema::TYPE_INTEGER,
+                    'x-field' => 'satisfaction',
+                    'description' => 'The rating given in the satisfaction survey. The maximum value depends on the entity configuration.',
+                    'minimum' => 1,
+                ],
+                'rating_scaled_5' => [
+                    'type' => Doc\Schema::TYPE_NUMBER,
+                    'x-field' => 'satisfaction_scaled_to_5',
+                    'description' => 'The rating scaled to a 5-point scale.',
+                    'minimum' => 1,
+                    'maximum' => 5,
+                ],
+                'comment' => [
+                    'type' => Doc\Schema::TYPE_STRING,
+                    'description' => 'The comment provided in the satisfaction survey. May be required depending on the given rating and the entity configuration.',
+                ],
+            ],
+        ];
+
+        $schemas['ChangeSatisfaction'] = [
+            'x-version-introduced' => '2.2',
+            'x-itemtype' => ChangeSatisfaction::class,
+            'type' => Doc\Schema::TYPE_OBJECT,
+            'properties' => [
+                'id' => [
+                    'type' => Doc\Schema::TYPE_INTEGER,
+                    'format' => Doc\Schema::FORMAT_INTEGER_INT64,
+                    'readOnly' => true,
+                ],
+                'change' => self::getDropdownTypeSchema(class: Change::class, full_schema: 'Change'),
+                'type' => [
+                    'type' => Doc\Schema::TYPE_INTEGER,
+                    'enum' => [1, 2],
+                    'description' => <<<EOT
+                        The type of satisfaction survey.
+                        - 1: Internal
+                        - 2: External
+EOT,
+                ],
+                'date_begin' => [
+                    'type' => Doc\Schema::TYPE_STRING,
+                    'format' => Doc\Schema::FORMAT_STRING_DATE_TIME,
+                ],
+                'date_answered' => [
+                    'type' => Doc\Schema::TYPE_STRING,
+                    'format' => Doc\Schema::FORMAT_STRING_DATE_TIME,
+                ],
+                'rating' => [
+                    'type' => Doc\Schema::TYPE_INTEGER,
+                    'x-field' => 'satisfaction',
+                    'description' => 'The rating given in the satisfaction survey. The maximum value depends on the entity configuration.',
+                    'minimum' => 1,
+                ],
+                'rating_scaled_5' => [
+                    'type' => Doc\Schema::TYPE_NUMBER,
+                    'x-field' => 'satisfaction_scaled_to_5',
+                    'description' => 'The rating scaled to a 5-point scale.',
+                    'minimum' => 1,
+                    'maximum' => 5,
+                ],
+                'comment' => [
+                    'type' => Doc\Schema::TYPE_STRING,
+                    'description' => 'The comment provided in the satisfaction survey. May be required depending on the given rating and the entity configuration.',
+                ],
             ],
         ];
 
