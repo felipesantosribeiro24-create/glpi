@@ -54,7 +54,10 @@ use Profile;
 use Session;
 use Toolbox;
 use User;
+use UserCategory;
 use UserEmail;
+use UserTitle;
+use ValidatorSubstitute;
 
 /**
  * @phpstan-type EmailData = array{id: int, email: string, is_default: int, _links: array{'self': array{href: non-empty-string}}}
@@ -66,6 +69,8 @@ final class AdministrationController extends AbstractController
 
     public static function getRawKnownSchemas(): array
     {
+        global $DB;
+
         $schemas = [
             'User' => [
                 'x-version-introduced' => '2.0',
@@ -227,6 +232,55 @@ EOD,
                         'x-version-introduced' => '2.1.0',
                         'description' => 'Default entity',
                     ],
+                    'date_creation' => [
+                        'type' => Doc\Schema::TYPE_STRING,
+                        'format' => Doc\Schema::FORMAT_STRING_DATE_TIME,
+                        'x-version-introduced' => '2.2.0',
+                    ],
+                    'date_mod' => [
+                        'type' => Doc\Schema::TYPE_STRING,
+                        'format' => Doc\Schema::FORMAT_STRING_DATE_TIME,
+                        'x-version-introduced' => '2.2.0',
+                    ],
+                    'date_sync' => [
+                        'type' => Doc\Schema::TYPE_STRING,
+                        'format' => Doc\Schema::FORMAT_STRING_DATE_TIME,
+                        'readOnly' => true,
+                        'x-version-introduced' => '2.2.0',
+                    ],
+                    'title' => self::getDropdownTypeSchema(class: UserTitle::class, full_schema: 'UserTitle') + ['x-version-introduced' => '2.2.0'],
+                    'category' => self::getDropdownTypeSchema(class: UserCategory::class, full_schema: 'UserCategory') + ['x-version-introduced' => '2.2.0'],
+                    'registration_number' => [
+                        'type' => Doc\Schema::TYPE_STRING,
+                        'x-version-introduced' => '2.2.0',
+                    ],
+                    'begin_date' => [
+                        'type' => Doc\Schema::TYPE_STRING,
+                        'format' => Doc\Schema::FORMAT_STRING_DATE_TIME,
+                        'x-version-introduced' => '2.2.0',
+                        'description' => 'Valid since',
+                    ],
+                    'end_date' => [
+                        'type' => Doc\Schema::TYPE_STRING,
+                        'format' => Doc\Schema::FORMAT_STRING_DATE_TIME,
+                        'x-version-introduced' => '2.2.0',
+                        'description' => 'Valid until',
+                    ],
+                    'nickname' => [
+                        'type' => Doc\Schema::TYPE_STRING,
+                        'x-version-introduced' => '2.2.0',
+                        'maxLength' => 50,
+                    ],
+                    'substitution_start_date' => [
+                        'type' => Doc\Schema::TYPE_STRING,
+                        'format' => Doc\Schema::FORMAT_STRING_DATE_TIME,
+                        'x-version-introduced' => '2.2.0',
+                    ],
+                    'substitution_end_date' => [
+                        'type' => Doc\Schema::TYPE_STRING,
+                        'format' => Doc\Schema::FORMAT_STRING_DATE_TIME,
+                        'x-version-introduced' => '2.2.0',
+                    ],
                 ],
             ],
             'Group' => [
@@ -379,6 +433,60 @@ EOD,
                         'type' => Doc\Schema::TYPE_BOOLEAN,
                         'description' => 'Is dynamic',
                     ],
+                ],
+            ],
+            'UserCategory' => [
+                'x-version-introduced' => '2.2.0',
+                'x-itemtype' => UserCategory::class,
+                'type' => Doc\Schema::TYPE_OBJECT,
+                'properties' => [
+                    'id' => [
+                        'type' => Doc\Schema::TYPE_INTEGER,
+                        'format' => Doc\Schema::FORMAT_INTEGER_INT64,
+                        'description' => 'ID',
+                        'readOnly' => true,
+                    ],
+                    'name' => ['type' => Doc\Schema::TYPE_STRING, 'maxLength' => 255],
+                    'comment' => ['type' => Doc\Schema::TYPE_STRING],
+                    'date_creation' => ['type' => Doc\Schema::TYPE_STRING, 'format' => Doc\Schema::FORMAT_STRING_DATE_TIME],
+                    'date_mod' => ['type' => Doc\Schema::TYPE_STRING, 'format' => Doc\Schema::FORMAT_STRING_DATE_TIME],
+                ],
+            ],
+            'UserTitle' => [
+                'x-version-introduced' => '2.2.0',
+                'x-itemtype' => UserCategory::class,
+                'type' => Doc\Schema::TYPE_OBJECT,
+                'properties' => [
+                    'id' => [
+                        'type' => Doc\Schema::TYPE_INTEGER,
+                        'format' => Doc\Schema::FORMAT_INTEGER_INT64,
+                        'description' => 'ID',
+                        'readOnly' => true,
+                    ],
+                    'name' => ['type' => Doc\Schema::TYPE_STRING, 'maxLength' => 255],
+                    'comment' => ['type' => Doc\Schema::TYPE_STRING],
+                    'date_creation' => ['type' => Doc\Schema::TYPE_STRING, 'format' => Doc\Schema::FORMAT_STRING_DATE_TIME],
+                    'date_mod' => ['type' => Doc\Schema::TYPE_STRING, 'format' => Doc\Schema::FORMAT_STRING_DATE_TIME],
+                ],
+            ],
+            'ApprovalSubstitute' => [
+                'x-version-introduced' => '2.2.0',
+                'x-itemtype' => ValidatorSubstitute::class,
+                'type' => Doc\Schema::TYPE_OBJECT,
+                'x-rights-conditions' => [
+                    'read' => static function () {
+                        return ['WHERE' => ['users_id' => Session::getLoginUserID()]];
+                    },
+                ],
+                'properties' => [
+                    'id' => [
+                        'type' => Doc\Schema::TYPE_INTEGER,
+                        'format' => Doc\Schema::FORMAT_INTEGER_INT64,
+                        'description' => 'ID',
+                        'readOnly' => true,
+                    ],
+                    'user' => self::getDropdownTypeSchema(class: User::class, full_schema: 'User'),
+                    'substitute' => self::getDropdownTypeSchema(class: User::class, field: 'users_id_substitute', full_schema: 'User'),
                 ],
             ],
         ];
@@ -711,6 +819,11 @@ EOT,
                 'search_pagination_on_top' => [
                     'type' => Doc\Schema::TYPE_BOOLEAN,
                     'description' => 'Show search pagination above results',
+                ],
+                'timezone' => [
+                    'type' => Doc\Schema::TYPE_STRING,
+                    'enum' => array_keys($DB->getTimezones()),
+                    'maxLength' => 50,
                 ],
             ],
         ];
