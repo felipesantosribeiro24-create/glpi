@@ -1417,4 +1417,38 @@ describe ('Form editor', () => {
             });
         });
     });
+    it('can paste image in form translation', () => {
+        cy.login();
+        cy.createFormWithAPI({header: 'This is a form to test translations'}).as('form_id').then((form_id) => {
+            cy.wrap(form_id).visitFormTab('FormTranslation');
+        });
+
+        // Add a new language
+        cy.findByRole('button', {'name': 'Add language'}).click();
+        cy.getDropdownByLabelText('Select language to translate').selectDropdownValue('Français');
+        cy.findByRole('button', {'name': 'Add'}).click();
+
+        // Paste image in header
+        cy.intercept('POST', '/ajax/fileupload.php').as('fileUpload');
+
+        cy.findByLabelText("Enter translation").awaitTinyMCE().then($destination => {
+            pasteImageIntoTinyMCE($destination);
+        });
+        cy.wait('@fileUpload').then((interception) => {
+            cy.findByLabelText("Enter translation").invoke('attr', 'name').then((nameAttr) => {
+                assertFileUploadSuccess(interception, `_uploader_${nameAttr}`);
+            });
+        });
+
+        // Save and reload
+        cy.findByRole('button', {'name': 'Save translation'}).click();
+        cy.checkAndCloseAlert('Item successfully updated');
+        cy.reload();
+
+        // Open translation tab again
+        cy.findByRole('button', {'name': 'Edit translation'}).click();
+
+        // Verify image is present
+        assertImageInserted(() => cy.findByLabelText("Enter translation").awaitTinyMCE());
+    });
 });

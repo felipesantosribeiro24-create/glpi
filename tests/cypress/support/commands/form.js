@@ -49,6 +49,7 @@ Cypress.Commands.add('visitFormTab', {prevSubject: true}, (
         ['Policies', 'Glpi\\Form\\AccessControl\\FormAccessControl$1'],
         ['Destinations', 'Glpi\\Form\\Destination\\FormDestination$1'],
         ['ServiceCatalog', 'Glpi\\Form\\ServiceCatalog\\ServiceCatalog$1'],
+        ['FormTranslation', 'Glpi\\Form\\FormTranslation$1'],
     ]);
     const tab = fully_qualified_tabs.get(tab_name);
 
