@@ -35,6 +35,7 @@
 namespace Glpi\Tools\Command;
 
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Exception\InvalidOptionException;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -58,7 +59,7 @@ abstract class AbstractCommand extends Command
         $this->io = new SymfonyStyle($input, $output);
 
         if ($this->isRequiringPluginOption() && $input->getOption('plugin') === null) {
-            throw new \RuntimeException('The "--plugin" option is required for this command.');
+            throw new InvalidOptionException('The "--plugin" option is required for this command.');
         }
     }
 
@@ -67,7 +68,7 @@ abstract class AbstractCommand extends Command
     {
         parent::configure();
 
-        if ($this->isRequiringPluginOption() || $this->isPluginOptionAvailable()) {
+        if ($this->isPluginOptionAvailable()) {
             $this->addOption(
                 'plugin',
                 'p',
