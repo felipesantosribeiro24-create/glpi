@@ -46,7 +46,6 @@ use Symfony\Component\Process\Process;
 
 final class PluginReleaseCommand extends AbstractPluginCommand
 {
-
     private string $dist_dir;
     private string $plugin_name = '';
     private string $commit = '';
@@ -303,7 +302,7 @@ final class PluginReleaseCommand extends AbstractPluginCommand
             '--format=ustar',
             '-cjf',
             $dest,
-            $this->plugin_name
+            $this->plugin_name,
         ];
         $proc = new Process($tar_cmd, $src_dir);
         $proc->mustRun();
