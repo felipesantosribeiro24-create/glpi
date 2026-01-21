@@ -343,8 +343,15 @@ class Entity extends CommonTreeDropdown implements LinkableToTilesInterface, Pro
     {
         $tmp = [];
 
-        $existing_id = $input['id'] ?? null;
-        unset($input['id']);
+        $excludeds = [];
+        if (isset($input['id'])) {
+            $excludeds['id'] = $input['id'];
+            unset($input['id']);
+        }
+        if (isset($input['_no_history'])) {
+            $excludeds['_no_history'] = $input['_no_history'];
+            unset($input['_no_history']);
+        }
 
         foreach (self::$field_right as $right => $fields) {
             if ($right === 'entity_helpdesk') {
@@ -365,6 +372,7 @@ class Entity extends CommonTreeDropdown implements LinkableToTilesInterface, Pro
                 }
             }
         }
+
         // Add framework  / internal ones
         foreach ($input as $key => $val) {
             if ($key[0] === '_') {
@@ -381,10 +389,7 @@ class Entity extends CommonTreeDropdown implements LinkableToTilesInterface, Pro
             return false;
         }
 
-        if ($existing_id !== null) {
-            $tmp['id'] = $existing_id;
-        }
-        return $tmp;
+        return array_merge($excludeds, $tmp);
     }
 
     public function prepareInputForAdd($input)
