@@ -147,9 +147,18 @@ final class ExtractLocalesCommand extends AbstractCommand
             $this->io->writeln("<info>Extracting translations from files</info>");
             $twig_files = $this->getFiles($temp_twig_dir, 'twig');
             if (count($twig_files) > 0) {
+                // Write files list to usage in xgettext via -f
+                if (
+                    ($list_file = tempnam(sys_get_temp_dir(), 'twigfiles')) === false
+                    || file_put_contents($list_file, implode("\n", $twig_files)) === false
+                ) {
+                    $this->io->error('Unable to create the Twig files list file.');
+                    return Command::FAILURE;
+                }
                 $command = array_merge(
                     [
                         'xgettext',
+                        '--files-from=' . $list_file,
                         '-o', $potfile,
                         '-L', 'PHP',
                         '--add-comments=TRANS',
@@ -332,7 +341,7 @@ final class ExtractLocalesCommand extends AbstractCommand
         return $files;
     }
 
-    private function runCommand(array $command, ?string $cwd = null, bool $must_succeed = true, array $env = []): Process
+    private function runCommand(array $command, ?string $cwd = null, array $env = []): Process
     {
         $process = new Process($command, $cwd, $env);
         $process->setTimeout(null);
@@ -341,11 +350,7 @@ final class ExtractLocalesCommand extends AbstractCommand
             $this->output->write($buffer);
         };
 
-        if ($must_succeed) {
-            $process->mustRun($callback);
-        } else {
-            $process->run($callback);
-        }
+        $process->mustRun($callback);
 
         return $process;
     }
