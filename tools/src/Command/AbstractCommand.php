@@ -91,10 +91,14 @@ abstract class AbstractCommand extends Command
         return $this->input->getOption('plugin');
     }
 
-    protected function getPluginDirectory(): ?string
+    protected function getPluginDirectory(): string
     {
         $plugin_name = $this->getPluginName();
-        return \Plugin::getPhpDir($plugin_name) || null;
+        $directory = \Plugin::getPhpDir($plugin_name);
+        if (!$directory) {
+            throw new \RuntimeException(sprintf('Plugin directory for "%s" not found.', $plugin_name));
+        }
+        return $directory;
     }
 
     /**

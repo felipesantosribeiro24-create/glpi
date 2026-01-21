@@ -103,9 +103,6 @@ final class LicenceHeadersCheckCommand extends AbstractCommand
 
         if ($this->isPluginCommand()) {
             $project_dir = $this->getPluginDirectory();
-            if ($project_dir === null) {
-                throw new \RuntimeException(sprintf('Plugin directory "%s" not found.', $project_dir));
-            }
         }
 
         /** @var string|null $header_file_path */
