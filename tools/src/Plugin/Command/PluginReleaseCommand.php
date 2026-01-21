@@ -150,18 +150,6 @@ final class PluginReleaseCommand extends AbstractPluginCommand
         $this->getApplication()->doRun($input, $this->output);
     }
 
-    private function getNumericVersion(string $ver): array
-    {
-        preg_match_all('/\d+/', $ver, $matches);
-        return $matches[0];
-    }
-
-    private function validVersion(string $ver): bool
-    {
-        $parts = $this->getNumericVersion($ver);
-        return implode('.', $parts) === $ver;
-    }
-
     private function getPluginVersion(): string
     {
         $plugin_dir = $this->getPluginDirectory();
@@ -188,104 +176,6 @@ final class PluginReleaseCommand extends AbstractPluginCommand
         }
 
         return $plugin_info['version'];
-    }
-
-    private function checkVersion(string $build_ver): bool
-    {
-        $plugin_dir = $this->getPluginDirectory();
-        $setup_file = $plugin_dir . '/setup.php';
-
-        if ($this->output->isVerbose()) {
-            $this->io->text("Checking for version $build_ver");
-        }
-
-        // Find version constant in setup.php
-        $found = null;
-        if (file_exists($setup_file)) {
-            $content = file_get_contents($setup_file);
-            $pattern = "/PLUGIN_" . strtoupper($this->plugin_name) . "_VERSION['\"], ['\"](.+)['\"]/";
-            if (preg_match($pattern, $content, $matches)) {
-                $found = $matches[1];
-            }
-        }
-
-        if ($found !== $build_ver) {
-            $this->io->error(sprintf('Plugin version check has failed (%s but %s found)!', $build_ver, $found ?? 'null'));
-            return false;
-        }
-
-        // Check plugins website XML file
-        $xml_file = $plugin_dir . '/' . $this->plugin_name . '.xml';
-        if (!file_exists($xml_file)) {
-            $xml_file = $plugin_dir . '/plugin.xml';
-        }
-
-        if (file_exists($xml_file)) {
-            if ($this->output->isVerbose()) {
-                $this->io->text("XML file found in $xml_file");
-            }
-
-            try {
-                $xmldoc = new \SimpleXMLElement(file_get_contents($xml_file));
-                $found = false;
-                foreach ($xmldoc->versions->version as $version) {
-                    if ((string) $version->num === $build_ver) {
-                        if ($this->output->isVerbose()) {
-                            $this->io->text("$build_ver found in the XML file!");
-                        }
-                        $found = true;
-                        break;
-                    }
-                }
-
-                if (!$found) {
-                    $this->io->error("$build_ver *NOT* found in the XML file $xml_file");
-                    return false;
-                }
-            } catch (\Exception $e) {
-                $this->io->error("$xml_file is *NOT* XML valid: " . $e->getMessage());
-                return false;
-            }
-        } else {
-            $this->io->error('Plugins website configuration file has not been found!');
-            return false;
-        }
-
-        return true;
-    }
-
-    protected function validCommit(string $commit_ref): bool
-    {
-        $plugin_dir = $this->getPluginDirectory();
-
-        $process = new Process(['git', 'rev-parse', '--verify', $commit_ref], $plugin_dir);
-        $process->run();
-
-        if (!$process->isSuccessful()) {
-            return false;
-        }
-
-        $this->commit = trim(substr($process->getOutput(), 0, 10));
-
-        // Display commit info if verbose
-        if ($this->output->isVerbose()) {
-            $show_process = new Process(['git', 'log', '-1', '--format=%H%n%an%n%ai%n%cn%n%ci%n%s', $commit_ref], $plugin_dir);
-            $show_process->run();
-            if ($show_process->isSuccessful()) {
-                $lines = explode("\n", trim($show_process->getOutput()));
-                $this->io->section("Commit informations:");
-                $this->io->text([
-                    "Hash:          " . ($lines[0] ?? ''),
-                    "Author:        " . ($lines[1] ?? ''),
-                    "Authored date: " . ($lines[2] ?? ''),
-                    "Committer:     " . ($lines[3] ?? ''),
-                    "Commit date:   " . ($lines[4] ?? ''),
-                    "Message:       " . ($lines[5] ?? ''),
-                ]);
-            }
-        }
-
-        return true;
     }
 
     private function build(string $ver, string $ref, string $dest): void
