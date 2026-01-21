@@ -41,6 +41,7 @@ use SplFileInfo;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 use Twig\Cache\CacheInterface;
 use Twig\Cache\FilesystemCache;
@@ -77,8 +78,8 @@ final class ExtractLocalesCommand extends AbstractCommand
             $working_dir = dirname(__DIR__, 3); // glpi
         }
 
-        // Check availability of xgettext
-        if (trim(shell_exec('which xgettext')) === '') {
+        $finder = new ExecutableFinder();
+        if (!$finder->find('xgettext')) {
             $this->io->error('xgettext not found. Please install gettext.');
             return Command::FAILURE;
         }
