@@ -103,7 +103,7 @@ final class LicenceHeadersCheckCommand extends AbstractCommand
 
         if ($this->isPluginCommand()) {
             $project_dir = $this->getPluginDirectory();
-            if (!is_dir($project_dir)) {
+            if ($project_dir === null) {
                 throw new \RuntimeException(sprintf('Plugin directory "%s" not found.', $project_dir));
             }
         }
@@ -121,7 +121,7 @@ final class LicenceHeadersCheckCommand extends AbstractCommand
         }
 
         if (!$header_file_path) {
-            throw new \Exception('No header path defined.');
+            throw new \RuntimeException('No header path defined.');
         }
 
         if ($this->io->isVerbose()) {
