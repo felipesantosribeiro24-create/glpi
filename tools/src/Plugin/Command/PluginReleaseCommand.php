@@ -46,7 +46,6 @@ use Symfony\Component\Process\Process;
 
 final class PluginReleaseCommand extends AbstractPluginCommand
 {
-    private const SCRIPT_VERSION = '2.0.0';
 
     private string $dist_dir;
     private string $plugin_name = '';
@@ -76,16 +75,9 @@ final class PluginReleaseCommand extends AbstractPluginCommand
     {
         parent::configure();
         $this->setName('tools:plugin:release');
-        $this->setDescription(sprintf('Build and release a plugin (v%s).', self::SCRIPT_VERSION));
-        $this->setHelp(sprintf(
-            'GLPI plugins release script v%s' . PHP_EOL . PHP_EOL
-            . 'This command builds and releases a GLPI plugin archive.',
-            self::SCRIPT_VERSION
-        ));
+        $this->setDescription('Build a GLPI plugin release archive.');
 
-        $this->addOption('extra', 'e', InputOption::VALUE_REQUIRED, 'Extra version informations');
-        $this->addOption('compile-mo', 'm', InputOption::VALUE_NONE, 'Compile MO files from PO files');
-        $this->addOption('assume-yes', 'Y', InputOption::VALUE_NONE, 'Assume YES to all questions');
+        $this->addOption('version-suffix', 's', InputOption::VALUE_REQUIRED, 'Suffix to append to version name');
         $this->addOption('force', 'f', InputOption::VALUE_NONE, 'Force rebuild even if release exists');
     }
 
@@ -100,36 +92,33 @@ final class PluginReleaseCommand extends AbstractPluginCommand
         }
 
         $this->dist_dir = $plugin_dir . '/dist';
-        if (!is_dir($this->dist_dir)) {
-            mkdir($this->dist_dir, 0o777, true);
+        if (!is_dir($this->dist_dir) && !mkdir($this->dist_dir, 0o777, true)) {
+            $this->io->error(sprintf('Unable to create the `%s` directory.', $this->dist_dir));
+            return Command::FAILURE;
+        }
         }
 
         $this->plugin_name = $this->getPluginName();
 
-        if ($input->getOption('compile-mo')) {
-            $this->compileMo();
-            return Command::SUCCESS;
-        }
 
         // Release
         $release_version = $this->getPluginVersion();
-        $extra = $input->getOption('extra');
+        $suffix = $input->getOption('version-suffix');
 
-        $this->io->title("Releasing plugin {$this->plugin_name}");
+        $this->io->title("Releasing plugin {$this->plugin_name}...");
 
         // Prepare Archive Name
         $archive_name = "glpi-{$this->plugin_name}-{$release_version}";
-        if ($extra) {
-            $date = date('Ymd');
-            $archive_name = "glpi-{$this->plugin_name}-{$release_version}-{$extra}-{$date}";
+        if ($suffix) {
+            $archive_name .= '-' . $suffix;
         }
 
         $tarball = $this->dist_dir . DIRECTORY_SEPARATOR . $archive_name . '.tar.bz2';
 
-        if (!$input->getOption('force') && !$input->getOption('assume-yes') && file_exists($tarball)) {
+        if (!$input->getOption('force') && file_exists($tarball)) {
             $this->io->warning("Archive $tarball already exists.");
             if (!$this->io->confirm('Do you want to rebuild it?', false)) {
-                return Command::SUCCESS;
+                return Command::FAILURE;
             }
         }
 
@@ -241,11 +230,17 @@ final class PluginReleaseCommand extends AbstractPluginCommand
         if (is_dir($src_dir)) {
             $fs->remove($src_dir);
         }
-        mkdir($src_dir);
+        if (!mkdir($src_dir)) {
+            $this->io->error(sprintf('Unable to create the `%s` directory.', $src_dir));
+            return Command::FAILURE;
+        }
 
         $untar = new Process(['tar', '-xf', $temp_tar, '-C', $src_dir]);
         $untar->mustRun();
-        unlink($temp_tar);
+        if (!unlink($temp_tar)) {
+            $this->io->error(sprintf('Unable to delete the `%s` file.', $temp_tar));
+            return Command::FAILURE;
+        }
 
         // Composer
         if (file_exists($plugin_dir . '/composer.json')) {
