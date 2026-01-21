@@ -37,6 +37,7 @@ namespace Glpi\Tools\Command;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 
 final class CompileLocalesCommand extends AbstractCommand
@@ -63,35 +64,35 @@ final class CompileLocalesCommand extends AbstractCommand
             $working_dir = dirname(__DIR__, 3); // glpi
         }
 
-        $this->compile($working_dir);
-
-        return Command::SUCCESS;
+        $success = $this->compile($working_dir);
+        return $success ? Command::SUCCESS : Command::FAILURE;
     }
 
-    private function compile(string $dir): void
+    private function compile(string $dir): bool
     {
         $locales_dir = $dir . '/locales';
         $this->io->section("Compiling MO files...");
-        if ($this->output->isVerbose()) {
-            $this->output->writeln(" <question>Locales dir: $locales_dir</question>");
-        }
+        $this->io->writeln(" <info>Locales dir: $locales_dir</info>", OutputInterface::VERBOSITY_VERBOSE);
 
         if (!is_dir($locales_dir)) {
-            return;
+            $this->io->error("Locales dir '$locales_dir' does not exist.");
+            return false;
         }
 
         $files = glob($locales_dir . '/*.po');
         if (empty($files)) {
-            return;
+            $this->io->error("No .po files found in $locales_dir");
+            return false;
         }
 
         // Check msgfmt
-        $process = new Process(['msgfmt', '--version']);
-        $process->run();
-        if (!$process->isSuccessful()) {
-            throw new \RuntimeException('msgfmt not found!');
+        $finder = new ExecutableFinder();
+        if (!$finder->find('msgfmt')) {
+            $this->io->error("msgfmt executable not found!");
+            return false;
         }
 
+        $success = true;
         foreach ($files as $file) {
             $mo = preg_replace('/\.po$/', '.mo', $file);
             $basename = basename($file);
@@ -100,10 +101,12 @@ final class CompileLocalesCommand extends AbstractCommand
             $proc->run();
 
             if (!$proc->isSuccessful()) {
+                $success = false;
                 $this->io->writeln(" <error>Failed to compile $basename</error>");
             } else {
                 $this->io->writeln(" <info>Compiled $basename</info>");
             }
         }
+        return $success;
     }
 }
