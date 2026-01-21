@@ -51,7 +51,7 @@ final class PluginReleaseCommand extends AbstractPluginCommand
     private string $plugin_name = '';
     private string $commit = '';
 
-    private array $banned = [
+    private const BANNED_FILES = [
         '.git*',
         '.gh_token',
         '.tx/',
@@ -96,7 +96,6 @@ final class PluginReleaseCommand extends AbstractPluginCommand
             $this->io->error(sprintf('Unable to create the `%s` directory.', $this->dist_dir));
             return Command::FAILURE;
         }
-        }
 
         $this->plugin_name = $this->getPluginName();
 
@@ -124,9 +123,7 @@ final class PluginReleaseCommand extends AbstractPluginCommand
 
         // Build
         $ref = $this->commit ?: $release_version;
-        $this->build($release_version, $ref, $tarball);
-
-        return Command::SUCCESS;
+        return $this->build($release_version, $ref, $tarball);
     }
 
     private function compileMo(): void
@@ -144,30 +141,32 @@ final class PluginReleaseCommand extends AbstractPluginCommand
         $plugin_dir = $this->getPluginDirectory();
         $setup_file = $plugin_dir . '/setup.php';
 
-        if ($this->output->isVerbose()) {
-            $this->io->text("Extracting plugin version from $setup_file");
-        }
+        $this->io->writeln("Extracting plugin version from $setup_file", OutputInterface::VERBOSITY_VERBOSE);
 
         if (!file_exists($setup_file)) {
             throw new \RuntimeException("Setup file not found: $setup_file");
         }
 
-        require_once $setup_file;
+        // Includes are made inside a function to prevent included files to override
+        // variables used in this function.
+        $include_plugin_info_fct = function () use ($setup_file) {
+            include_once $setup_file;
 
-        $function_name = 'plugin_version_' . $this->plugin_name;
-        if (!function_exists($function_name)) {
-            throw new \RuntimeException("Plugin version function not found: $function_name");
-        }
+            $function_name = 'plugin_version_' . $this->plugin_name;
+            if (!function_exists($function_name)) {
+                throw new \RuntimeException("Plugin version function not found: $function_name");
+            }
 
-        $plugin_info = $function_name();
-        if (!isset($plugin_info['version'])) {
-            throw new \RuntimeException("Version field not found in $function_name()");
-        }
-
-        return $plugin_info['version'];
+            $plugin_info = $function_name();
+            if (!isset($plugin_info['version'])) {
+                throw new \RuntimeException("Version field not found in $function_name()");
+            }
+            return $plugin_info['version'];
+        };
+        return $include_plugin_info_fct();
     }
 
-    private function build(string $ver, string $ref, string $dest): void
+    private function build(string $ver, string $ref, string $dest): int
     {
         $plugin_dir = $this->getPluginDirectory();
         $this->io->section("Building glpi-{$this->plugin_name}-{$ver}");
@@ -185,7 +184,7 @@ final class PluginReleaseCommand extends AbstractPluginCommand
         $files = explode("\n", trim($process->getOutput()));
 
         // Filter banned
-        $banned = $this->banned;
+        $banned = self::BANNED_FILES;
         $ignore_release_file = $plugin_dir . '/.ignore-release';
         if (file_exists($ignore_release_file)) {
             $lines = file($ignore_release_file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
@@ -297,11 +296,15 @@ final class PluginReleaseCommand extends AbstractPluginCommand
 
         // Compress to bz2
         $this->io->section("Generating the archive");
-        if ($this->output->isVerbose()) {
-            $this->output->writeln(" <question>Target: $dest</question>\n");
-        }
+        $this->io->writeln("<info>Target: $dest</info>", OutputInterface::VERBOSITY_VERBOSE);
 
-        $tar_cmd = ['tar', '-cjf', $dest, $this->plugin_name];
+        $tar_cmd = [
+            'tar',
+            '--format=ustar',
+            '-cjf',
+            $dest,
+            $this->plugin_name
+        ];
         $proc = new Process($tar_cmd, $src_dir);
         $proc->mustRun();
 
@@ -309,6 +312,7 @@ final class PluginReleaseCommand extends AbstractPluginCommand
         $fs->remove($src_dir);
 
         $this->io->success("Archive built: $dest");
+        return Command::SUCCESS;
     }
 
     private function cleanupVendor(string $vendor_dir): void
