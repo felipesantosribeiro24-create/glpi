@@ -116,23 +116,27 @@ final class ExtractLocalesCommand extends AbstractCommand
 
         $potfile = $working_dir . '/locales/' . strtolower($name) . '.pot';
 
-        if (!is_dir($working_dir . '/locales')) {
-            mkdir($working_dir . '/locales');
+        if (!is_dir($working_dir . '/locales') && !mkdir($working_dir . '/locales')) {
+            $this->io->error(sprintf('Unable to create the `%s/locales` directory.', $working_dir));
+            return Command::FAILURE;
         }
 
         // Clean existing POT file
-        if (file_exists($potfile)) {
-            unlink($potfile);
+        if (file_exists($potfile) && (!unlink($potfile) || !touch($potfile))) {
+            $this->io->error(sprintf('Unable to override the `%s` file.', $potfile));
+            return Command::FAILURE;
         }
-        touch($potfile);
 
         // Append locales from Twig templates
         if (is_dir($working_dir . '/templates')) {
             $this->io->section('Processing Twig templates...');
             $temp_twig_dir = sys_get_temp_dir() . '/glpi-locales-' . uniqid();
-            mkdir($temp_twig_dir . '/templates', 0o777, true);
+            if (!mkdir($temp_twig_dir . '/templates', 0o777, true)) {
+                $this->io->error(sprintf('Unable to create the `%s/templates` dir.', $temp_twig_dir));
+                return Command::FAILURE;
+            }
 
-            $this->io->writeln("<info>Compiling twig templates into php files</info>");
+            $this->io->writeln("<info>Compiling twig templates into php files...</info>");
             $root_path = $this->isPluginCommand() ? $this->getPluginDirectory() : dirname($working_dir . '/templates');
             $this->compileTwigTemplates(
                 $working_dir . '/templates',
@@ -172,8 +176,13 @@ final class ExtractLocalesCommand extends AbstractCommand
         $php_files = $this->getFiles($working_dir, 'php', $exclude_regex);
         if (count($php_files) > 0) {
             // Write files list to usage in xgettext via -f
-            $list_file = tempnam(sys_get_temp_dir(), 'phpfiles');
-            file_put_contents($list_file, implode("\n", $php_files));
+            if (
+                ($list_file = tempnam(sys_get_temp_dir(), 'phpfiles')) === false
+                || file_put_contents($list_file, implode("\n", $php_files)) === false
+            ) {
+                $this->io->error('Unable to create the PHP files list file.');
+                return Command::FAILURE;
+            }
 
             $this->runCommand(
                 [
@@ -205,8 +214,13 @@ final class ExtractLocalesCommand extends AbstractCommand
         $js_files = array_filter($js_files, fn($f) => !str_ends_with($f, '.min.js'));
 
         if (count($js_files) > 0) {
-            $list_file = tempnam(sys_get_temp_dir(), 'jsfiles');
-            file_put_contents($list_file, implode("\n", $js_files));
+            if (
+                ($list_file = tempnam(sys_get_temp_dir(), 'jsfiles')) === false
+                || file_put_contents($list_file, implode("\n", $js_files)) === false
+            ) {
+                $this->io->error('Unable to create the JS files list file.');
+                return Command::FAILURE;
+            }
 
             $this->runCommand(
                 [
@@ -239,7 +253,7 @@ final class ExtractLocalesCommand extends AbstractCommand
         $vue_files = $this->getFiles($working_dir, 'vue', $exclude_regex);
         if (count($vue_files) > 0) {
             // Run extraction using local npm script
-            $this->runCommand(['npm', 'run', 'vue:gettext:extract'], $working_dir, false);
+            $this->runCommand(['npm', 'run', 'vue:gettext:extract'], $working_dir);
 
             $vue_pot = $working_dir . '/locales/vue.pot';
             if (file_exists($vue_pot)) {
@@ -253,7 +267,8 @@ final class ExtractLocalesCommand extends AbstractCommand
                 ]);
                 unlink($vue_pot);
             } else {
-                $this->io->warning('No vue locales generated to merge.');
+                $this->io->error('No vue locales generated to merge.');
+                return Command::FAILURE;
             }
         }
 
@@ -267,10 +282,8 @@ final class ExtractLocalesCommand extends AbstractCommand
                 '-l', 'en_GB',
                 '-o', $working_dir . '/locales/en_GB.po',
             ],
-            null,
-            true,
             // Environment variables for this command (LANG=C)
-            ['LANG' => 'C']
+            env: ['LANG' => 'C']
         );
 
         $this->io->success('Locales extracted successfully.');
